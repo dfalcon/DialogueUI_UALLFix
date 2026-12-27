@@ -1,0 +1,8 @@
+package-as: DialogueUI_UALLFix
+
+required-dependencies:
+  - dialogueui
+  - uall-ukrainian-localization
+
+ignore:
+  - README.md
