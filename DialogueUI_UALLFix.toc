@@ -4,6 +4,7 @@
 ## Version: 1.1.1
 ## Category: Quests
 ## X-License: MIT
+## X-Curse-Project-ID: 1906698
 ## Dependencies: DialogueUI
 
 Placeholders.lua
