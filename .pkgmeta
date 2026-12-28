@@ -4,5 +4,9 @@ required-dependencies:
   - dialogueui
   - uall-ukrainian-localization
 
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
 ignore:
   - README.md

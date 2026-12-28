@@ -22,9 +22,20 @@ local function GetOriginalKey()
     return UALLSettingsDB and UALLSettingsDB.originalKey or "SHIFT";
 end
 
-local function IsOriginalKeyDown()
+-- Switching to another window (Alt+Shift, Win+Shift+S) can leave the game thinking the key is still down.
+-- Only a press made while a window is open counts, so a stuck key cannot hide the translation.
+local pressed = false;
+local function IsKeyPhysicallyDown()
     local isDown = MODIFIERS[GetOriginalKey()];
     return isDown ~= nil and isDown() == true;
+end
+
+local function IsOriginalKeyDown()
+    return pressed and IsKeyPhysicallyDown();
+end
+
+local function ReleaseKey()
+    pressed = false;
 end
 
 ns.FONT = FONT;
@@ -59,12 +70,38 @@ api.SetTranslator = function(translator)
 end
 
 -- Title ------------------------------------------------------------------------
+-- True while a page is being drawn in Ukrainian (translation on, "show original" key not held).
+local pageTranslated = false;
+local FormatQuestText = frame.FormatQuestText;
+function frame:FormatQuestText(offsetY, method)
+    pageTranslated = false;
+    return FormatQuestText(self, offsetY, method);
+end
+
+-- The caption of the portrait beside the quest is not part of DialogueUI's translator data.
+-- UALL_QuestTexts keeps the translations by their English text.
+local function GetCaption(text)
+    local uall = WoWUkraineNS;
+    local captions = uall and uall.portraitTexts;
+    if not captions or type(text) ~= "string" or (issecretvalue and issecretvalue(text)) then return end;
+    local caption = captions[strtrim((text:gsub("\r", "")))];
+    if caption and uall.ApplyPlayerGender then
+        caption = uall.ApplyPlayerGender(caption);
+    end
+    return ns.FillPlaceholders(caption);
+end
+
 -- The translated title is the only paragraph inserted with this font: move it into the header.
 local InsertParagraph = frame.InsertParagraph;
 function frame:InsertParagraph(offsetY, text, fontObject)
     if fontObject ~= FONT then
+        local caption = pageTranslated and self.handler == "HandleQuestDetail" and GetCaption(text);
+        if caption then
+            return InsertParagraph(self, offsetY, caption, FONT);
+        end
         return InsertParagraph(self, offsetY, text, fontObject);
     end
+    pageTranslated = true;
 
     local font = _G[FONT];
     font:SetTextColor(DUIFont_Quest_Paragraph:GetTextColor());
@@ -85,13 +122,28 @@ end
 
 -- Translator button: left click only ---------------------------------------------
 -- Right click would turn on DialogueUI's mixed bilingual view.
+-- Left click stays in force for every following quest until /reload, so the icon turns red while it is off.
 local tooltip;
+local translationOff = false;
+local function UpdateIcon(button)
+    if translationOff then
+        button.Icon:SetVertexColor(1, 0.1, 0.1);
+    else
+        button.Icon:SetVertexColor(1, 1, 1);
+    end
+end
+
 local function Button_OnEnter(self)
     self.Icon:SetAlpha(1);
     tooltip = tooltip or CreateFrame("GameTooltip", "DialogueUI_UALLFixTooltip", frame, "GameTooltipTemplate");
     tooltip:SetOwner(self, "ANCHOR_RIGHT");
     tooltip:AddLine("UALL", 1, 1, 1);
-    tooltip:AddLine("Left click: translation on / off");
+    if translationOff then
+        tooltip:AddLine("Translation is OFF", 1, 0.2, 0.2);
+        tooltip:AddLine("Left click: turn it on");
+    else
+        tooltip:AddLine("Left click: turn the translation off");
+    end
     local key = GetOriginalKey();
     if MODIFIERS[key] then
         tooltip:AddLine("Hold " .. key .. ": show the original");
@@ -111,7 +163,13 @@ function frame:ShowTranslatorButton(state)
         button:HookScript("OnLeave", function()
             if tooltip then tooltip:Hide() end;
         end);
+        button:HookScript("OnClick", function(self)
+            translationOff = not translationOff;
+            UpdateIcon(self);
+            if tooltip and tooltip:IsShown() then Button_OnEnter(self) end;
+        end);
     end
+    if button then UpdateIcon(button) end;
 end
 
 -- Hold to show the original -------------------------------------------------------
@@ -162,6 +220,13 @@ watcher:SetScript("OnEvent", function(_, event, key)
             DialogueUI_DB.TranslatorShowOriginalText = false;
         end
     elseif key and key:find(GetOriginalKey(), 1, true) then
+        local isWindowOpen = frame:IsVisible() or (DUIBookFrame and DUIBookFrame:IsVisible());
+        pressed = isWindowOpen and IsKeyPhysicallyDown() or false;
         C_Timer.After(0, Refresh);
     end
 end);
+
+frame:HookScript("OnHide", ReleaseKey);
+if DUIBookFrame then
+    DUIBookFrame:HookScript("OnHide", ReleaseKey);
+end

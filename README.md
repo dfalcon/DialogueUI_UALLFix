@@ -8,6 +8,7 @@
 - Puts the translated quest title in the window header, replacing the English one.
 - Falls back to English for any part of a translated quest that UALL has not translated yet.
 - Translates NPC greetings, dialogue options and quest lists with the text UALL already has.
+- Shows books, letters and plaques in Ukrainian in the Dialogue UI reading window when a translation exists.
 - Fills in your character's name, class and race.
 - Uses the normal text color for the translation instead of red.
 
