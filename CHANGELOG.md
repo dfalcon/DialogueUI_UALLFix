@@ -1,3 +1,15 @@
+# 1.2.3
+
+- Fixed Cyrillic font (`DUIFont_Quest_MultiLanguage`) for translated objective progress lines in Dialogue UI.
+
+Restart the game after updating.
+
+## Українською
+
+- Виправлено кириличний шрифт (`DUIFont_Quest_MultiLanguage`) для перекладених рядків прогресу цілей у Dialogue UI.
+
+Після оновлення перезапустіть гру.
+
 # 1.2.2
 
 - Fixed objective progress lines in Dialogue UI quest progress windows (`InsertText` hook instead of internal `GetQuestLogProgress`).

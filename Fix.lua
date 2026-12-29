@@ -88,13 +88,16 @@ if type(frame.InsertText) == "function" then
         return line;
     end
     local InsertText = frame.InsertText;
-    function frame:InsertText(offsetY, text, ...)
+    function frame:InsertText(offsetY, text, font, ...)
         if self.handler == "HandleQuestProgress" and type(text) == "string" and not IsOriginalKeyDown() then
             if not (WoWUkraineNS and WoWUkraineNS.IsEnabled and not WoWUkraineNS.IsEnabled("quests.objectives")) then
-                text = text:gsub("[^\n]+", TranslateObjLine);
+                local translated = text:gsub("[^\n]+", TranslateObjLine);
+                if translated ~= text then
+                    return InsertText(self, offsetY, translated, FONT, ...);
+                end
             end
         end
-        return InsertText(self, offsetY, text, ...);
+        return InsertText(self, offsetY, text, font, ...);
     end
 end
 
