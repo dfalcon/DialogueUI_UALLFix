@@ -70,8 +70,7 @@ api.SetTranslator = function(translator)
 end
 
 -- Quest progress objectives ("- 1/1 Regroup with Merithra") -------------------
-if type(api.GetQuestLogProgress) == "function" then
-    local GetQuestLogProgress = api.GetQuestLogProgress;
+if type(frame.InsertText) == "function" then
     local function TranslateObjLine(line)
         local qo = WoWUkraineNS and WoWUkraineNS.questObjectives;
         if not qo then return line; end
@@ -88,13 +87,14 @@ if type(api.GetQuestLogProgress) == "function" then
         end
         return line;
     end
-    api.GetQuestLogProgress = function(questID)
-        local text = GetQuestLogProgress(questID);
-        if not text or IsOriginalKeyDown() then return text; end
-        if WoWUkraineNS and WoWUkraineNS.IsEnabled and not WoWUkraineNS.IsEnabled("quests.objectives") then
-            return text;
+    local InsertText = frame.InsertText;
+    function frame:InsertText(offsetY, text, ...)
+        if self.handler == "HandleQuestProgress" and type(text) == "string" and not IsOriginalKeyDown() then
+            if not (WoWUkraineNS and WoWUkraineNS.IsEnabled and not WoWUkraineNS.IsEnabled("quests.objectives")) then
+                text = text:gsub("[^\n]+", TranslateObjLine);
+            end
         end
-        return (text:gsub("[^\n]+", TranslateObjLine));
+        return InsertText(self, offsetY, text, ...);
     end
 end
 

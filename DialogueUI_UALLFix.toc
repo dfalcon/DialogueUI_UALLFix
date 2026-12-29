@@ -1,7 +1,7 @@
 ## Interface: 120107
 ## Title: DialogueUI + UALL: Ukrainian Only
 ## Notes: Shows only UALL's Ukrainian quest text in Dialogue UI, with English where no translation exists. Лише переклад, а де його немає — оригінал.
-## Version: 1.2.1
+## Version: 1.2.2
 ## Category: Quests
 ## X-License: MIT
 ## X-Curse-Project-ID: 1906698
