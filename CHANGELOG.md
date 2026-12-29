@@ -1,3 +1,15 @@
+# 1.2.1
+
+- Objective progress lines (`- 1/1 ...`) in Dialogue UI quest progress windows are now translated using UALL's objective database.
+
+Restart the game after updating.
+
+## Українською
+
+- Рядки прогресу цілей (`- 1/1 ...`) у вікні завдань Dialogue UI тепер перекладаються з бази цілей UALL.
+
+Після оновлення перезапустіть гру.
+
 # 1.2.0
 
 - Books, letters and plaques are shown in Ukrainian in the Dialogue UI reading window when a translation exists.

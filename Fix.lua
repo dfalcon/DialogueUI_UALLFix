@@ -69,6 +69,35 @@ api.SetTranslator = function(translator)
     return SetTranslator(translator);
 end
 
+-- Quest progress objectives ("- 1/1 Regroup with Merithra") -------------------
+if type(api.GetQuestLogProgress) == "function" then
+    local GetQuestLogProgress = api.GetQuestLogProgress;
+    local function TranslateObjLine(line)
+        local qo = WoWUkraineNS and WoWUkraineNS.questObjectives;
+        if not qo then return line; end
+        local pre, cnt, rest = line:match("^(%s*%-?%s*)(%d+/%d+)%s+(.+)$");
+        if rest then
+            local ua = qo[rest];
+            if ua then return pre .. cnt .. " " .. ua; end
+        end
+        local base, sep, tail = line:match("^(.-[^%s])(%s*:%s*)(%d+/%d+.*)$");
+        if base then
+            local pfx, core = base:match("^(%s*%-?%s*)(.+)$");
+            local ua = core and qo[core];
+            if ua then return pfx .. ua .. sep .. tail; end
+        end
+        return line;
+    end
+    api.GetQuestLogProgress = function(questID)
+        local text = GetQuestLogProgress(questID);
+        if not text or IsOriginalKeyDown() then return text; end
+        if WoWUkraineNS and WoWUkraineNS.IsEnabled and not WoWUkraineNS.IsEnabled("quests.objectives") then
+            return text;
+        end
+        return (text:gsub("[^\n]+", TranslateObjLine));
+    end
+end
+
 -- Title ------------------------------------------------------------------------
 -- True while a page is being drawn in Ukrainian (translation on, "show original" key not held).
 local pageTranslated = false;
